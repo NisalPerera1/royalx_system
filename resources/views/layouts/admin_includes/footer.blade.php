@@ -40,3 +40,23 @@
         </div>
     </div>
 </div>
+
+
+<!-- 
+ <style>
+        
+      .nk-footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #f8f9fa;
+    border-top: 1px solid #ddd;
+    z-index: 1000;
+    margin-top:10px;
+}
+
+ .nk-content {
+            flex: 1; /* pushes footer down */
+    margin-bottom: 3%;        }
+        
+    </style> -->

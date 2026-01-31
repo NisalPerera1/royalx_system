@@ -3,14 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use App\Models\Loan;
 use App\Models\Client;
-
-
-
+use App\Models\Repayment;
+use App\Models\LoanPayment;
 
 
 class HomeController extends Controller
@@ -19,51 +16,113 @@ class HomeController extends Controller
     {
         $this->middleware('auth');
     }
+
+    
+
 public function index()
 {
     $today = Carbon::today();
-    $startOfWeek = Carbon::now()->startOfWeek();
+    $startOfWeek  = Carbon::now()->startOfWeek();
     $startOfMonth = Carbon::now()->startOfMonth();
-    $startOfYear = Carbon::now()->startOfYear();
+    $startOfYear  = Carbon::now()->startOfYear();
 
+    // --- Loan Totals ---
     $dailyLoanAmount = Loan::whereDate('created_at', $today)->sum('loan_amount');
-    $dailyLoanCount = Loan::whereDate('created_at', $today)->count();
+    $dailyLoanCount  = Loan::whereDate('created_at', $today)->count();
 
     $weeklyLoanAmount = Loan::whereBetween('created_at', [$startOfWeek, now()])->sum('loan_amount');
-    $weeklyLoanCount = Loan::whereBetween('created_at', [$startOfWeek, now()])->count();
+    $weeklyLoanCount  = Loan::whereBetween('created_at', [$startOfWeek, now()])->count();
 
     $monthlyLoanAmount = Loan::whereBetween('created_at', [$startOfMonth, now()])->sum('loan_amount');
-    $monthlyLoanCount = Loan::whereBetween('created_at', [$startOfMonth, now()])->count();
+    $monthlyLoanCount  = Loan::whereBetween('created_at', [$startOfMonth, now()])->count();
 
     $yearlyLoanAmount = Loan::whereYear('created_at', now()->year)->sum('loan_amount');
-    $yearlyLoanCount = Loan::whereYear('created_at', now()->year)->count();
+    $yearlyLoanCount  = Loan::whereYear('created_at', now()->year)->count();
 
-    $loanChartData = Loan::selectRaw('DATE(created_at) as date, SUM(loan_amount) as total')
-        ->where('created_at', '>=', now()->subDays(30))
+    // --- Active / Completed / Total Loans ---
+    $activeLoanCount     = Loan::where('loan_status', 'active')->count();
+    $activeLoanAmount    = Loan::where('loan_status', 'active')->sum('loan_amount');
+
+    $completedLoanCount  = Loan::where('loan_status', 'completed')->count();
+    $completedLoanAmount = Loan::where('loan_status', 'completed')->sum('loan_amount');
+
+    $totalLoanCount      = Loan::count();
+    $totalLoanAmount     = Loan::sum('loan_amount');
+
+    // --- Loan Chart (Last 30 Days) ---
+    $loanChartData = Loan::selectRaw('DATE(disbursement_date) as date, SUM(loan_amount) as total')
+        ->where('disbursement_date', '>=', $today->copy()->subDays(29))
         ->groupBy('date')
         ->orderBy('date')
         ->pluck('total', 'date');
 
-    $totalLoanCount = Loan::count();
+    // --- Loan Status Breakdown ---
+    $statusBreakdown = Loan::selectRaw('loan_status, COUNT(*) as count')
+        ->groupBy('loan_status')
+        ->pluck('count', 'loan_status');
 
-    $statusBreakdown = Loan::selectRaw('status, COUNT(*) as count')
-        ->groupBy('status')
-        ->pluck('count', 'status');
+    // --- Repayment Chart (Last 30 Days) ---
+    $dateRange = collect(range(0, 29))->map(fn($i) => $today->copy()->subDays(29)->addDays($i)->format('Y-m-d'));
+    $repaymentsByDay = Repayment::whereDate('payment_date', '>=', $today->copy()->subDays(29))
+        ->selectRaw('DATE(payment_date) as d, SUM(amount_paid) as total')
+        ->groupBy('d')
+        ->pluck('total', 'd');
 
+    $repaymentChartData = $dateRange->mapWithKeys(fn($d) => [
+        $d => (float) ($repaymentsByDay[$d] ?? 0),
+    ]);
+
+    // --- Recent Loans ---
     $recentLoans = Loan::with('client')->latest()->take(5)->get();
 
-    $recentLoans->transform(function ($loan) {
-        $status = ucfirst($loan->status);
+    // --- All Loans Report Data ---
+    $allLoans = Loan::with('repayments')->get();
 
-        $badgeClass = match($loan->status) {
-            'completed' => 'bg-success',
-            'defaulted' => 'bg-danger',
-            'active' => 'bg-warning text-dark',
-            default => 'bg-secondary',
+    $reportData = $allLoans->map(function ($loan) use ($today) {
+
+        $startDate = $loan->disbursement_date 
+                    ? Carbon::parse($loan->disbursement_date) 
+                    : Carbon::parse($loan->first_installment_date);
+
+        $intervalDays = match(strtolower($loan->repayment_scheme)) {
+            'daily'     => 1,
+            'weekly'    => 7,
+            'biweekly'  => 14,
+            'monthly'   => 30,
+            default     => 30,
         };
 
-        $loan->status_badge = '<span class="badge ' . $badgeClass . '">' . $status . '</span>';
-        return $loan;
+        $daysPassed = $startDate->diffInDays($today);
+        $expectedInstallmentsCount = intdiv($daysPassed, $intervalDays) + 1;
+
+        if ($expectedInstallmentsCount > $loan->number_of_installments) {
+            $expectedInstallmentsCount = $loan->number_of_installments;
+        }
+
+        $expectedAmount = $expectedInstallmentsCount * $loan->installment_amount;
+        $receivedAmount = $loan->repayments->sum('amount_paid') ?? 0;
+        $paidInstallments = $loan->repayments->where('amount_paid', '>', 0)->count() ?? 0;
+
+        return [
+            'loan_number'        => $loan->loan_number,
+            'loan_amount'        => $loan->loan_amount,
+            'start_date'         => $startDate->format('Y-m-d'),
+            'scheme'             => ucfirst($loan->repayment_scheme),
+            'installments_total' => $loan->number_of_installments,
+            'expected_count'     => $expectedInstallmentsCount,
+            'expected_amount'    => $expectedAmount,
+            'installments_paid'  => $paidInstallments,
+            'received_amount'    => $receivedAmount,
+            'repayments'         => $loan->repayments->map(function ($r) {
+                return [
+                    'installment_no' => $r->installment_no,
+                    'due_date'       => $r->due_date,
+                    'amount_due'     => $r->amount_due,
+                    'amount_paid'    => $r->amount_paid,
+                    'status'         => $r->status,
+                ];
+            }),
+        ];
     });
 
     return view('home', compact(
@@ -71,10 +130,15 @@ public function index()
         'weeklyLoanAmount', 'weeklyLoanCount',
         'monthlyLoanAmount', 'monthlyLoanCount',
         'yearlyLoanAmount', 'yearlyLoanCount',
-        'loanChartData', 'totalLoanCount',
-        'recentLoans', 'statusBreakdown'
+        'activeLoanAmount', 'activeLoanCount',
+        'completedLoanAmount', 'completedLoanCount',
+        'totalLoanAmount', 'totalLoanCount',
+        'loanChartData', 'statusBreakdown',
+        'repaymentChartData', 'recentLoans',
+        'reportData', 'today'
     ));
 }
+
 
     public function chat_index()
     {

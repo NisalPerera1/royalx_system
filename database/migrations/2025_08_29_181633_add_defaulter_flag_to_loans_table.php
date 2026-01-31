@@ -11,14 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('expenses', function (Blueprint $table) {
-        $table->id();
-        $table->string('category'); // e.g. salary, rent, etc.
-        $table->decimal('amount', 12, 2);
-        $table->date('expense_date');
-        $table->text('note')->nullable();
-        $table->timestamps();
-    });
+        Schema::table('loans', function (Blueprint $table) {
+        $table->boolean('is_defaulter')->default(false);
+        $table->date('cribs_reported_at')->nullable();        });
     }
 
     /**
@@ -26,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('expenses');
+        Schema::table('loans', function (Blueprint $table) {
+            //
+        });
     }
 };

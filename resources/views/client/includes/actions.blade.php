@@ -9,33 +9,40 @@
                     <ul class="link-list-opt no-bdr">
                         <!-- Edit Button -->
 
+                    <li>
+                        <a href="{{ route('client.view', $model->id) }}">
+                            <em class="icon ni ni-edit"></em>
+                            <span>View</span>
+                        </a>
+                    </li>
+
+                  <li>
+                    <a href="{{ route('client.edit', $model->id) }}">
+                        <em class="icon ni ni-edit"></em>
+                        <span>Edit</span>
+                    </a>
+                </li>
 
 
-                        <li>
-    <a href="javascript:void(0)" 
-       onclick="editclient(
-           '{{ $model->id }}',
-           '{{ $model->name }}',
-           '{{ $model->address }}',
-           '{{ $model->contact }}',
-           '{{ $model->id_proof }}',
-           '{{ $model->guarantor }}',
-           '{{ asset('storage/' . $model->id_proof_file) }}')">
-           
-        <em class="icon ni ni-edit"></em>
-        <span>Edit</span>
+                    
+                    <li>
+                        <a href="{{ route('clients.print-id', $model->id) }}" target="_blank">
+                            <em class="icon ni ni-edit"></em>
+                            <span>Print Client Id</span>
+                        </a>
+                    </li>
+
+
+<li>
+    <a href="{{ route('clients.summary', $model->id) }}" target="_blank">
+        <em class="icon ni ni-file-text"></em>
+        <span>CLient Mandate</span>
     </a>
 </li>
 
 
-
                         <!-- Delete Button -->
-                        <li>
-                            <a onclick="del('{{$model->id}}')">
-                                <em class="icon ni ni-trash"></em>
-                                <span>Delete</span>
-                            </a>
-                        </li>
+                        
                     </ul>
                 </div>
             </div>

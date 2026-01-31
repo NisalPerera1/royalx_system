@@ -27,87 +27,18 @@
                                                 <em class="icon ni ni-arrow-left"></em><span>Go to Dashboard</span>
                                             </a>
                                         </li>
-                                        <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#newLoanModal">
-                                            <em class="icon ni ni-plus"></em><span>New Loan</span>
+                                        <button type="button" class="btn btn-success" onclick="window.location='{{ route('loan.create') }}'">
+                                            <em class="icon ni ni-arrow-down"></em>
+                                            <span>New Loan</span>
                                         </button>
+
                                     </ul>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- New Loan Modal -->
-                    <div class="modal fade" id="newLoanModal" tabindex="-1">
-                        <div class="modal-dialog">
-                            <div class="modal-content">
-                                <form id="loanForm" enctype="multipart/form-data">
-
-                                    @csrf
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">Add New Loan</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <!-- Client -->
-                                        <div class="mb-3">
-                                            <label class="form-label">Select Client</label>
-                                            <select name="client_id" id="client_id" class="form-control" required>
-                                                @foreach($clients as $client)
-                                                    <option value="{{ $client->id }}">{{ $client->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-
-                                        <!-- Amount -->
-                                        <div class="mb-3">
-                                            <label class="form-label">Loan Amount</label>
-                                            <input type="number" name="loan_amount" class="form-control" required>
-                                        </div>
-
-                                        <!-- Interest -->
-                                        <div class="mb-3">
-                                            <label class="form-label">Interest Rate (%)</label>
-                                            <input type="number" name="interest_rate" class="form-control" required>
-                                        </div>
-
-                                        <!-- Term -->
-                                        <div class="mb-3">
-                                            <label class="form-label">Loan Term (months)</label>
-                                            <input type="number" name="term" class="form-control" required>
-                                        </div>
-
-                                         <!-- Term -->
-                                        <div class="mb-3">
-                                            <label class="form-label">Daily Installement</label>
-                                            <input type="number" name="daily_installment" class="form-control" required>
-                                        </div>
-                                         <!-- Term -->
-                                        <div class="mb-3">
-                                            <label class="form-label">Total Days</label>
-                                            <input type="number" name="total_days" class="form-control" required>
-                                        </div>
-
-
-                                        <!-- Start Date -->
-                                        <div class="mb-3">
-                                            <label class="form-label">Start Date</label>
-                                            <input type="date" name="start_date" class="form-control" required>
-                                        </div>
-
-                                        <!-- Notes -->
-                                        <div class="mb-3">
-                                            <label class="form-label">Notes (optional)</label>
-                                            <textarea name="notes" class="form-control" rows="2"></textarea>
-                                        </div>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="submit" class="btn btn-primary">Save Loan</button>
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
+                  
 
                     <!-- Loan Table -->
                     <div class="card card-preview">
@@ -115,7 +46,9 @@
                             <table class="table datatable-init" id="loan-table">
                                 <thead>
                                    <tr>
+                                        <th>#</th>
                                         <th>Client</th>
+
                                         <th>Amount</th>
                                         <th>Interest</th>
                                         <th>Term</th>
@@ -132,120 +65,7 @@
         </div>
     </div>
 
-<!-- Edit Loan Modal -->
-<div class="modal fade" id="EditLoanModal" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg">
-        <form id="editLoanForm" enctype="multipart/form-data">
-            @csrf
-            @method('PUT')
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Edit Loan</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
 
-                <div class="modal-body">
-                    <input type="hidden" id="edit_loan_id" name="edit_loan_id">
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <!-- Client Dropdown -->
-                            <div class="mb-3">
-                                <label class="form-label">Client</label>
-                                <select id="edit_client_id" name="edit_client_id" class="form-control" required>
-                                    @foreach($clients as $client)
-                                        <option value="{{ $client->id }}">{{ $client->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Loan Amount -->
-                            <div class="mb-3">
-                                <label class="form-label">Loan Amount</label>
-                                <input type="number" id="edit_loan_amount" name="edit_loan_amount" class="form-control" required>
-                            </div>
-
-                            <!-- Total Amount -->
-                            <div class="mb-3">
-                                <label class="form-label">Total Amount (with interest)</label>
-                                <input type="number" id="edit_total_amount" name="edit_total_amount" class="form-control" required>
-                            </div>
-
-                            <!-- Daily Repayment -->
-                            <div class="mb-3">
-                                <label class="form-label">Daily Repayment</label>
-                                <input type="number" id="edit_daily_repayment" name="edit_daily_repayment" class="form-control" required>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <!-- Start Date -->
-                            <div class="mb-3">
-                                <label class="form-label">Start Date</label>
-                                <input type="date" id="edit_start_date" name="edit_start_date" class="form-control" required>
-                            </div>
-
-                            <!-- Duration (Days) -->
-                            <div class="mb-3">
-                                <label class="form-label">Duration (Days)</label>
-                                <input type="number" id="edit_duration_days" name="edit_duration_days" class="form-control" required>
-                            </div>
-
-                            <!-- Status -->
-                            <div class="mb-3">
-                                <label class="form-label">Status</label>
-                                <select id="edit_status" name="edit_status" class="form-control">
-                                    <option value="active">Active</option>
-                                    <option value="completed">Completed</option>
-                                    <option value="defaulted">Defaulted</option>
-                                </select>
-                            </div>
-
-                            <!-- Notes -->
-                            <div class="mb-3">
-                                <label class="form-label">Notes</label>
-                                <textarea id="edit_notes" name="edit_notes" class="form-control" rows="2"></textarea>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-info">Update Loan</button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
-
-
-
-
-    <!-- Delete Loan Modal -->
-    <div class="modal fade" id="deleteLoanModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <form id="delete-loan-form" method="POST">
-                @csrf
-                <input type="hidden" name="delete_id" id="delete_loan_id">
-                <div class="modal-content">
-                    <div class="modal-header border-0">
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body text-center">
-                        <em class="icon icon-circle icon-circle-xxl ni ni-alert bg-warning mb-4"></em>
-                        <h4 class="mb-3">Delete Loan</h4>
-                        <p>Are you sure you want to delete this loan? This action cannot be undone.</p>
-                        <div class="d-flex justify-content-center mt-4">
-                            <button type="button" class="btn btn-lg btn-light me-2" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-lg btn-danger">Yes, Delete</button>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
 @endsection
 @section('scripts')
@@ -261,12 +81,14 @@
             serverSide: true,
             ajax: "{{ route('loan.index') }}",
             columns: [
+                    { data: 'loan_number', name: 'loan_number' },
                     { data: 'client_name', name: 'client_name' },
+
                     { data: 'amount', name: 'amount' },
-                    { data: 'interest', name: 'interest' },
-                    { data: 'term', name: 'term' },
-                    { data: 'start_date', name: 'start_date' },
-                    { data: 'status', name: 'status' },
+                    { data: 'interest_rate', name: 'interest_rate' },
+                    { data: 'repayment_scheme', name: 'repayment_scheme' },
+                    { data: 'disbursement_date', name: 'disbursement_date' },
+                    { data: 'loan_status', name: 'loan_status' },
                     { data: 'action', name: 'action', orderable: false, searchable: false },
                 ]
         });

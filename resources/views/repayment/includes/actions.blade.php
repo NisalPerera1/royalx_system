@@ -8,14 +8,20 @@
                 <div class="dropdown-menu dropdown-menu-end">
                     <ul class="link-list-opt no-bdr">
                         <!-- Edit Button -->
-
+<!-- 
 <li>
     <a href="javascript:void(0);" onclick="view('{{ $model->id }}')">
         <em class="icon ni ni-eye"></em>
         <span>View Payments</span>
     </a>
-</li>
+</li> -->
 
+<li>
+    <a href="javascript:void(0);" onclick="view('{{ $model->client_id }}', '{{ $model->id }}')">
+        <em class="icon ni ni-eye"></em>
+        <span>View Payments</span>
+    </a>
+</li>
 
 <!-- 
                         <li>

@@ -10,7 +10,7 @@
     <!-- Fav Icon  -->
     <link rel="shortcut icon" href="./admin/images/favicon.png">
     <!-- Page Title  -->
-    <title>Login | DashLite Admin Template</title>
+    <title>Login | RoyalX Micro Credit Admin Template</title>
     <!-- StyleSheets  -->
     <link rel="stylesheet" href="./admin/assets/css/dashlite.css?ver=3.2.3">
     <link id="skin-default" rel="stylesheet" href="./admin/assets/css/theme.css?ver=3.2.3">
@@ -32,15 +32,15 @@
                         <div class="nk-block nk-block-middle nk-auth-body">
                             <div class="brand-logo pb-5">
                                 <a href="html/index.html" class="logo-link">
-                                    <img class="logo-light logo-img logo-img-lg" src="./admin/images/logo.png" srcset="./admin/images/logo2x.png 2x" alt="logo">
-                                    <img class="logo-dark logo-img logo-img-lg" src="./admin/images/logo-dark.png" srcset="./admin/images/logo-dark2x.png 2x" alt="logo-dark">
+                                    <img class="logo-light logo-img logo-img-lg" src="./admin/images/LOGO_RXMCF.jpg" srcset="./assets/img/LOGO_RXMCF.jpg 2x" alt="logo">
+                                    <img class="logo-dark logo-img logo-img-lg" src="./admin/images/LOGO_RXMCF.jpg" srcset="./assets/img/LOGO_RXMCF.jpg 2x" alt="logo-dark">
                                 </a>
                             </div>
                             <div class="nk-block-head">
                                 <div class="nk-block-head-content">
                                     <h5 class="nk-block-title">Sign-In</h5>
                                     <div class="nk-block-des">
-                                        <p>Access the DashLite panel using your email and passcode.</p>
+                                        <p>Access the RoyalX Micro Credit panel using your email and passcode.</p>
                                     </div>
                                 </div>
                             </div><!-- .nk-block-head -->
@@ -101,7 +101,7 @@
                                 </ul><!-- .nav -->
                             </div>
                             <div class="mt-3">
-                                <p>&copy; 2023 DashLite. All Rights Reserved.</p>
+                                <p>&copy; 2023 RoyalX Micro Credit. All Rights Reserved.</p>
                             </div>
                         </div><!-- .nk-block -->
                     </div><!-- .nk-split-content -->
@@ -111,10 +111,10 @@
                                 <div class="slider-item">
                                     <div class="nk-feature nk-feature-center">
                                         <div class="nk-feature-img">
-                                            <img class="round" src="./admin/images/slides/promo-a.png" srcset="./admin/images/slides/promo-a2x.png 2x" alt="">
+                                            <img class="round" src="./admin/images/slides/promo-a.png" srcset="./assets/img/LOGO_RXMCF.jpg 2x" alt="">
                                         </div>
                                         <div class="nk-feature-content py-4 p-sm-5">
-                                            <h4>Dashlite</h4>
+                                            <h4>RoyalX Micro Credit</h4>
                                             <p>You can start to create your products easily with its user-friendly design & most completed responsive layout.</p>
                                         </div>
                                     </div>
@@ -125,7 +125,7 @@
                                             <img class="round" src="./admin/images/slides/promo-b.png" srcset="./admin/images/slides/promo-b2x.png 2x" alt="">
                                         </div>
                                         <div class="nk-feature-content py-4 p-sm-5">
-                                            <h4>Dashlite</h4>
+                                            <h4>RoyalX Micro Credit</h4>
                                             <p>You can start to create your products easily with its user-friendly design & most completed responsive layout.</p>
                                         </div>
                                     </div>
@@ -136,7 +136,7 @@
                                             <img class="round" src="./admin/images/slides/promo-c.png" srcset="./admin/images/slides/promo-c2x.png 2x" alt="">
                                         </div>
                                         <div class="nk-feature-content py-4 p-sm-5">
-                                            <h4>Dashlite</h4>
+                                            <h4>RoyalX Micro Credit</h4>
                                             <p>You can start to create your products easily with its user-friendly design & most completed responsive layout.</p>
                                         </div>
                                     </div>

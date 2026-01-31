@@ -1,45 +1,31 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Traits\UUID;
+use Illuminate\Support\Carbon;
 
 class Repayment extends Model
 {
-    use HasFactory,UUID;
+    use HasFactory;
+
+    protected $keyType = 'string';
+    public $incrementing = false;
 
     protected $fillable = [
-        'loan_id',
-        'payment_date',
-        'amount',
-        'is_late',
+        'id','loan_id','installment_no','due_date','payment_date',
+        'amount_due','amount_paid','penalty_amount','status','payment_method',
+        'reference_number','is_late','crib_flagged','notes'
     ];
 
-    public function loan()
-    {
-        return $this->belongsTo(Loan::class);
+    public function loan() { return $this->belongsTo(Loan::class); }
+
+    public function isLate() {
+        if(!$this->payment_date || !$this->due_date) return false;
+        return Carbon::parse($this->payment_date)->gt(Carbon::parse($this->due_date));
     }
 
-    public function repayments()
-{
-    return $this->hasMany(Repayment::class);
-}
-
-public function getTotalPaidAttribute()
-{
-    return $this->repayments()->sum('amount');
-}
-
-public function getRemainingAmountAttribute()
-{
-    return ($this->amount + ($this->amount * $this->interest / 100)) - $this->total_paid;
-}
-
-public function getIsFullyPaidAttribute()
-{
-    return $this->remaining_amount <= 0;
-}
-
+    public function getOutstandingAttribute() {
+        return $this->amount_due - $this->amount_paid;
+    }
 }

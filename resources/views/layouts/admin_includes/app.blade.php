@@ -16,7 +16,9 @@
     <link id="skin-default" rel="stylesheet" href="{{asset('./admin/assets/css/theme.css?ver=3.2.3')}}">
     <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    
 </head>
 
 <body class="nk-body bg-lighter npc-general has-sidebar ">
@@ -47,6 +49,8 @@
 <script src="{{asset('./admin/assets/js/bundle.js?ver=3.2.3')}}"></script>
 <script src="{{asset('./admin/assets/js/scripts.js?ver=3.2.3')}}"></script>
 <script src="{{asset('./admin/assets/js/charts/gd-default.js?ver=3.2.3')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-C2f4vA2+q1Iu4wMZpNSXx7+Vkt6uFhYdHNv1NwgC14XsnN40nI8H2GZpXyFIR+HgG+8uYk1Pj8fR6+6+fN9H7A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
 @yield('scripts')
 </body>
 
